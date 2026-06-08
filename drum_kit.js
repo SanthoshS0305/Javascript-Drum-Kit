@@ -19,15 +19,19 @@ let playSound = function (e) {
   const audio = document.querySelector(
     `audio[data-key="${key_map.get(e.keyCode)}"]`,
   );
+
   const key = document.querySelector(`div.key[data-key="${e.keyCode}"]`);
-  if (!audio) {
-    alert("The audio file associated with this could not be found");
+
+  if (!audio && key_map.get(e.keyCode)) {
+    alert(`${key_map.get(e.keyCode)}.wav not found`);
     return;
   }
+
   audio.currentTime = 0; //rewind to the start
   audio.play();
   key.classList.add("playing");
 };
+
 let playSoundClick = function (e) {
   const key = e.currentTarget;
 
@@ -36,7 +40,7 @@ let playSoundClick = function (e) {
   );
 
   if (!audio) {
-    alert("The audio file associated with this could not be found");
+    alert(`${key_map.get(Number(key.dataset.key))}.wav not found`);
     return;
   }
 
@@ -51,10 +55,8 @@ let removeTransition = function (e) {
   this.classList.remove("playing");
 };
 
-const keys = document.querySelectorAll("div.key");
-keys.forEach((key) => key.addEventListener("transitionend", removeTransition));
-const keyDivs = document.querySelectorAll(".keys .key");
-keyDivs.forEach((keyDiv) => {
+document.querySelectorAll(".keys .key").forEach((keyDiv) => {
   keyDiv.addEventListener("click", playSoundClick);
+  keyDiv.addEventListener("transitionend", removeTransition);
 });
 window.addEventListener("keydown", playSound);
